@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f7fb">
   <title>Bay Area Intensity Map</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <style>
     :root{color-scheme:light;--ink:#17243b;--muted:#6e7c91;--line:#e5eaf1;--surface:#fff;--accent:#4967df;--bg:#f4f7fb}
     *{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -21,44 +22,22 @@
     .water-label{fill:#4a899b;font-size:17px;font-style:italic;letter-spacing:2px;opacity:.72}.city-label{fill:#526176;font-size:13px;font-weight:650;paint-order:stroke;stroke:#f8faf8;stroke-linejoin:round;stroke-width:4px}.small-label{fill:#708093;font-size:11px;paint-order:stroke;stroke:#f8faf8;stroke-linejoin:round;stroke-width:3px}.marker{cursor:pointer;outline:none}.marker:focus circle:last-child{stroke:#17243b;stroke-width:4px}
     @media(max-width:850px){.app{padding:20px 14px}.layout{grid-template-columns:1fr}#map{height:62vh;min-height:420px}.locations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;max-height:430px}}
     @media(max-width:520px){.app{padding:18px 10px}header{align-items:flex-start;flex-direction:column;gap:12px}#map{min-height:390px}.locations{grid-template-columns:1fr}.legend{right:10px;bottom:12px;width:178px}.map-tools{top:10px;left:10px}.map-tools button{padding:0 9px;font-size:.74rem}}
-  </style>
+  #map{cursor:grab;touch-action:auto;isolation:isolate}.map-tools,.legend{z-index:500}.legend{bottom:32px}.leaflet-container{font:inherit}.heat-spot{border-radius:50%;pointer-events:none!important}.map-error{position:absolute;z-index:550;top:64px;left:14px;right:14px;background:white;padding:10px;border-radius:8px;font-size:.8rem}.map-error[hidden]{display:none}</style>
 </head>
 <body>
   <main class="app">
     <header><div><p class="eyebrow">Explore the region</p><h1>Bay Area intensity map</h1><p class="subtitle">Explore ten sample locations and adjust their heat intensity.</p></div><div class="badge"><span class="badge-dot" aria-hidden="true"></span>10 sample locations</div></header>
     <div class="layout">
       <section class="map-card" id="mapCard" aria-label="Interactive map of the San Francisco Bay Area">
-        <svg id="map" viewBox="0 0 1000 760" role="img" aria-label="Illustrated map of the San Francisco Bay Area. Drag to pan, use the mouse wheel or buttons to zoom.">
-          <defs>
-            <linearGradient id="land" x2="0" y2="1"><stop stop-color="#f5f5e9"/><stop offset="1" stop-color="#e8eddf"/></linearGradient>
-            <linearGradient id="bay" x2="1" y2="1"><stop stop-color="#c6e2e9"/><stop offset="1" stop-color="#a9d1df"/></linearGradient>
-            <radialGradient id="heatGradient"><stop offset="0" stop-color="#dc3d50" stop-opacity=".66"/><stop offset=".24" stop-color="#ff8248" stop-opacity=".48"/><stop offset=".54" stop-color="#ffd34e" stop-opacity=".29"/><stop offset=".78" stop-color="#a9d94c" stop-opacity=".14"/><stop offset="1" stop-color="#39b9aa" stop-opacity="0"/></radialGradient>
-          </defs>
-          <g id="scene">
-            <rect width="1000" height="760" fill="url(#land)"/>
-            <path d="M0 0H425 C418 66 453 102 440 151 C430 190 470 221 490 256 C515 300 550 318 538 365 C529 405 489 427 499 469 C510 515 558 543 567 590 C577 641 621 698 636 760H0Z" fill="#d5e6d5" opacity=".55"/>
-            <path d="M397 -20 C414 45 438 70 427 119 C415 166 457 198 477 231 C500 270 533 293 526 335 C520 375 481 399 488 440 C495 483 540 513 550 558 C560 608 603 677 617 780 L515 780 C496 714 465 656 452 605 C437 548 404 516 383 476 C358 428 352 401 370 357 C390 308 377 276 349 239 C326 209 314 174 330 136 C348 91 325 47 317 -20Z" fill="url(#bay)"/>
-            <path d="M356 107 C383 155 400 196 428 227 M390 272 C425 309 449 338 466 373 M414 435 C444 465 468 499 480 537 M470 580 C491 619 509 661 523 706" fill="none" stroke="#eef7f7" stroke-width="3" opacity=".85"/>
-            <g fill="none" stroke="#fffdf5" stroke-width="4" opacity=".88">
-              <path d="M0 237 C128 220 234 242 340 226 M0 386 C135 368 230 389 354 371 M0 548 C136 528 245 549 388 526 M80 0 C105 150 102 307 134 452 S177 648 170 760 M251 0 C272 138 250 262 282 373 S317 567 308 760"/>
-              <path d="M550 166 C660 145 798 161 1000 126 M554 305 C702 285 849 306 1000 264 M566 444 C694 421 840 454 1000 408 M588 580 C720 560 856 592 1000 547 M644 0 C652 130 665 235 683 330 S708 552 731 760 M824 0 C827 125 844 245 849 358 S876 570 888 760"/>
-            </g>
-            <g fill="none" stroke="#d7cba8" stroke-width="2" opacity=".7"><path d="M0 298 C160 280 250 304 355 286 M0 465 C128 447 258 467 371 446 M40 0 C60 155 56 322 79 465 S103 652 92 760 M600 225 C724 204 869 229 1000 190 M571 518 C723 491 853 530 1000 484 M753 0 C761 140 770 250 780 356 S801 588 812 760"/></g>
-            <g id="heat"></g><g id="markers"></g>
-            <text x="338" y="362" class="water-label" transform="rotate(-66 338 362)">SAN FRANCISCO BAY</text>
-            <text x="62" y="220" class="city-label">SAN FRANCISCO</text><text x="439" y="204" class="city-label">OAKLAND</text><text x="418" y="128" class="city-label">BERKELEY</text>
-            <text x="804" y="722" class="city-label">SAN JOSE</text><text x="572" y="588" class="small-label">PALO ALTO</text><text x="455" y="550" class="small-label">REDWOOD CITY</text>
-            <text x="85" y="141" class="small-label">SAUSALITO</text><text x="690" y="101" class="small-label">WALNUT CREEK</text><text x="172" y="580" class="small-label">HALF MOON BAY</text><text x="760" y="480" class="small-label">FREMONT</text>
-            <text x="28" y="728" class="small-label" opacity=".7">Illustrative map · not for navigation</text>
-          </g>
-        </svg>
+        <div id="map" aria-label="Interactive geographic map"></div><div id="mapError" class="map-error" role="status" hidden></div>
         <div class="map-tools" aria-label="Map controls"><button type="button" id="zoomIn" aria-label="Zoom in">＋ Zoom in</button><button type="button" id="zoomOut" aria-label="Zoom out">− Zoom out</button><button type="button" id="resetView">Reset view</button></div>
         <div class="popup" id="popup" role="status" aria-live="polite"></div>
         <div class="legend" aria-label="Heat intensity color legend"><div class="legend-title">Heat intensity</div><div class="gradient"></div><div class="legend-labels"><span>Low · 1</span><span>High · 100</span></div></div>
       </section>
-      <aside class="panel" aria-labelledby="locations-title"><div class="panel-head"><div class="panel-head-row"><h2 id="locations-title">Sample locations</h2><span class="count">EDITABLE</span></div><p>Adjust a slider to update the heat layer and map dot. Select any dot for its details.</p></div><div class="locations" id="locations"></div><div class="panel-foot">Intensity ranges from 1 to 100. Locations and map are illustrative; no external map services are used.</div></aside>
+      <aside class="panel" aria-labelledby="locations-title"><div class="panel-head"><div class="panel-head-row"><h2 id="locations-title">Sample locations</h2><span class="count">EDITABLE</span></div><p>Adjust a slider to update the heat layer and map dot. Select any dot for its details.</p></div><div class="locations" id="locations"></div><div class="panel-foot">Intensity ranges from 1 to 100. Sample intensities are illustrative. Geographic map © OpenStreetMap contributors; internet access is required.</div></aside>
     </div>
   </main>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     (() => {
       "use strict";
@@ -75,29 +54,34 @@
         {name:"Half Moon Bay — Main Street",lat:37.4636,lng:-122.4286,intensity:24},
         {name:"Fremont — Central Park",lat:37.5485,lng:-121.9886,intensity:78}
       ];
-      const svg=document.getElementById("map"), scene=document.getElementById("scene"), heat=document.getElementById("heat"), markers=document.getElementById("markers"), card=document.getElementById("mapCard"), popup=document.getElementById("popup");
+      const error=document.getElementById("mapError");
+      if(!window.L){error.hidden=false;error.textContent="Map library could not load. Check your internet connection and reload.";return;}
+      const map=L.map("map",{zoomControl:false,scrollWheelZoom:true,dragging:true,doubleClickZoom:true,touchZoom:true,keyboard:true,minZoom:3,maxZoom:19});
+      const bounds=L.latLngBounds(data.map(p=>[p.lat,p.lng]));
+      const reset=()=>map.fitBounds(bounds,{padding:[45,45]});
+      reset();
+      const tiles=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+      tiles.on("tileerror",()=>{error.hidden=false;error.textContent="Some map tiles could not load. Check your internet connection.";});
+      tiles.on("load",()=>{error.hidden=true;});
+      const heatLayer=L.layerGroup().addTo(map), markerLayer=L.layerGroup().addTo(map);
       const colors=["#39b9aa","#62c475","#a9d94c","#d8dc4c","#ffd34e","#ffb448","#ff8248","#ed604b","#dc3d50"];
-      let view={x:0,y:0,w:1000,h:760}, drag=null;
-      const project=({lat,lng})=>({x:(lng+122.55)/.75*1000,y:(38.02-lat)/.77*760});
-      const svgEl=(tag,attrs={})=>{const el=document.createElementNS(NS,tag);for(const [key,value] of Object.entries(attrs))el.setAttribute(key,value);return el;};
       const colorFor=value=>colors[Math.min(colors.length-1,Math.floor((value-1)/100*colors.length))];
-      function popupMarkup(point){return `<div class="popup-title">${point.name}</div><div class="popup-row"><span>Latitude</span><strong>${point.lat.toFixed(4)}°</strong></div><div class="popup-row"><span>Longitude</span><strong>${point.lng.toFixed(4)}°</strong></div><div class="popup-row popup-intensity"><span>Intensity</span><strong>${point.intensity} / 100</strong></div>`;}
-      function showPopup(point){popup.innerHTML=popupMarkup(point);popup.classList.add("visible");const p=project(point), screen=svg.createSVGPoint();screen.x=p.x;screen.y=p.y;const pixel=screen.matrixTransform(scene.getScreenCTM());const box=card.getBoundingClientRect();popup.style.left=`${Math.max(8,Math.min(box.width-220,pixel.x-box.left-105))}px`;popup.style.top=`${Math.max(12,pixel.y-box.top-112)}px`;}
-      function draw(){heat.replaceChildren();markers.replaceChildren();data.forEach((point,index)=>{const p=project(point),radius=29+point.intensity*.25;
-        heat.appendChild(svgEl("circle",{cx:p.x,cy:p.y,r:radius*2.7,fill:"url(#heatGradient)",opacity:(.2+point.intensity/125).toFixed(2),"pointer-events":"none"}));
-        const group=svgEl("g",{class:"marker",tabindex:"0",role:"button","aria-label":`${point.name}, intensity ${point.intensity}. Show details`});
-        group.appendChild(svgEl("circle",{cx:p.x,cy:p.y,r:13,fill:"transparent"}));group.appendChild(svgEl("circle",{cx:p.x,cy:p.y,r:7+point.intensity/35,fill:colorFor(point.intensity),stroke:"#fff", "stroke-width":"3",opacity:".96"}));
-        group.addEventListener("click",event=>{event.stopPropagation();showPopup(point);});group.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();showPopup(point);}});markers.appendChild(group);
+      let selected=null;
+      const popupMarkup=p=>`<div class="popup-title">${p.name}</div><div class="popup-row">Latitude <strong>${p.lat.toFixed(4)}°</strong></div><div class="popup-row">Longitude <strong>${p.lng.toFixed(4)}°</strong></div><div class="popup-row">Intensity <strong>${p.intensity} / 100</strong></div>`;
+      function draw(){heatLayer.clearLayers();markerLayer.clearLayers();data.forEach(p=>{
+        const size=90+p.intensity*1.4;
+        const icon=L.divIcon({className:"heat-spot",iconSize:[size,size],iconAnchor:[size/2,size/2],html:`<div style="width:100%;height:100%;border-radius:50%;background:radial-gradient(circle,${colorFor(p.intensity)} 0%,${colorFor(p.intensity)}88 30%,#ffd34e33 65%,transparent 75%);opacity:${.25+p.intensity/150}"></div>`});
+        L.marker([p.lat,p.lng],{icon,interactive:false,keyboard:false,zIndexOffset:-1000}).addTo(heatLayer);
+        const marker=L.circleMarker([p.lat,p.lng],{radius:7+p.intensity/35,color:"#fff",weight:3,fillColor:colorFor(p.intensity),fillOpacity:.96}).addTo(markerLayer);
+        marker.bindPopup(popupMarkup(p));marker.on("popupopen",()=>{selected=p;});marker.on("popupclose",()=>{if(selected===p)selected=null;});
       });}
-      function setView(next){view=next;svg.setAttribute("viewBox",`${view.x} ${view.y} ${view.w} ${view.h}`);}
-      function zoom(factor,centerX= view.x+view.w/2,centerY=view.y+view.h/2){const w=Math.max(250,Math.min(1600,view.w*factor)),h=w*.76,ratio=w/view.w;setView({x:centerX-(centerX-view.x)*ratio,y:centerY-(centerY-view.y)*ratio,w,h});}
       const locations=document.getElementById("locations");
-      data.forEach((point,index)=>{const row=document.createElement("div");row.className="location";row.innerHTML=`<div class="location-top"><div class="location-name"><span class="location-index">${String(index+1).padStart(2,"0")}</span><span>${point.name}</span></div><output class="value" id="value-${index}" for="intensity-${index}">${point.intensity}</output></div><input id="intensity-${index}" type="range" min="1" max="100" value="${point.intensity}" aria-label="Intensity for ${point.name}"><div class="scale"><span>1 · Low</span><span>100 · High</span></div>`;locations.appendChild(row);row.querySelector("input").addEventListener("input",event=>{point.intensity=Number(event.target.value);document.getElementById(`value-${index}`).value=point.intensity;draw();if(popup.classList.contains("visible")&&popup.querySelector(".popup-title")?.textContent===point.name)showPopup(point);});});
-      document.getElementById("zoomIn").addEventListener("click",()=>zoom(.78));document.getElementById("zoomOut").addEventListener("click",()=>zoom(1.28));document.getElementById("resetView").addEventListener("click",()=>{setView({x:0,y:0,w:1000,h:760});popup.classList.remove("visible");});
-      svg.addEventListener("wheel",event=>{event.preventDefault();const rect=svg.getBoundingClientRect(),x=view.x+(event.clientX-rect.left)/rect.width*view.w,y=view.y+(event.clientY-rect.top)/rect.height*view.h;zoom(event.deltaY<0?.85:1.18,x,y);},{passive:false});
-      svg.addEventListener("pointerdown",event=>{if(event.target.closest(".marker"))return;drag={x:event.clientX,y:event.clientY,viewX:view.x,viewY:view.y};svg.setPointerCapture(event.pointerId);svg.classList.add("dragging");});
-      svg.addEventListener("pointermove",event=>{if(!drag)return;const rect=svg.getBoundingClientRect();setView({...view,x:drag.viewX-(event.clientX-drag.x)/rect.width*view.w,y:drag.viewY-(event.clientY-drag.y)/rect.height*view.h});});
-      const endDrag=()=>{drag=null;svg.classList.remove("dragging");};svg.addEventListener("pointerup",endDrag);svg.addEventListener("pointercancel",endDrag);svg.addEventListener("click",event=>{if(!event.target.closest(".marker"))popup.classList.remove("visible");});
+      data.forEach((point,index)=>{const row=document.createElement("div");row.className="location";row.innerHTML=`<div class="location-top"><div class="location-name"><span class="location-index">${String(index+1).padStart(2,"0")}</span><span>${point.name}</span></div><output class="value" id="value-${index}" for="intensity-${index}">${point.intensity}</output></div><input id="intensity-${index}" type="range" min="1" max="100" value="${point.intensity}" aria-label="Intensity for ${point.name}"><div class="scale"><span>1 · Low</span><span>100 · High</span></div>`;locations.appendChild(row);row.querySelector("input").addEventListener("input",event=>{point.intensity=Number(event.target.value);document.getElementById(`value-${index}`).value=point.intensity;const wasSelected=selected===point;draw();if(wasSelected)L.popup().setLatLng([point.lat,point.lng]).setContent(popupMarkup(point)).openOn(map);});});
+      document.getElementById("zoomIn").addEventListener("click",()=>map.zoomIn());
+      document.getElementById("zoomOut").addEventListener("click",()=>map.zoomOut());
+      document.getElementById("resetView").addEventListener("click",()=>{map.closePopup();reset();});
+      if(window.ResizeObserver)new ResizeObserver(()=>map.invalidateSize({pan:false})).observe(document.getElementById("map"));
+      window.addEventListener("resize",()=>map.invalidateSize({pan:false}));
       draw();
     })();
   </script>
